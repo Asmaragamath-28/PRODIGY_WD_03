@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.2);
+      width: 360px;
+      text-align: center;
+    }
+
+    .game-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: #ff007f;
+      text-shadow: 0 0 10px #ffffff;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 10px;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #ffe8a3, #ffb3b3); /* 💡 Updated box color */
+      border: 3px solid #ff007f;
+      font-size: 36px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .cell:hover {
+      background: linear-gradient(135deg, #ff66b2, #ff9966); /* 💡 Hover color */
+      color: #000;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff3399;
+    }
+
+    .game-status {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin: 15px 0;
+      text-shadow: 0 0 5px #fff;
+    }
+
+    .game-restart {
+      padding: 12px 20px;
+      font-size: 18px;
+      background: linear-gradient(90deg, #ff6a00, #ee0979);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
+    }
+
+    .game-restart:hover {
+      background: linear-gradient(90deg, #ee0979, #ff6a00);
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1 class="game-title">🎨 Tic Tac Toe 🎨</h1>
+    <div class="game-grid">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+    <div class="game-status">It's X's turn</div>
+    <button class="game-restart">Restart 🔄</button>
+  </div>
+
+  <script>
+    const cells = document.querySelectorAll(".cell");
+    const statusDisplay = document.querySelector(".game-status");
+    const restartBtn = document.querySelector(".game-restart");
+    let gameActive = true,
+      currentPlayer = "X",
+      gameState = Array(9).fill("");
+
+    const winningConditions = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+
+    function handleCellClick(event) {
+      const index = event.target.dataset.index;
+      if (gameState[index] !== "" || !gameActive) return;
+      gameState[index] = currentPlayer;
+      event.target.textContent = currentPlayer;
+      event.target.style.color = currentPlayer === "X" ? "#ff007f" : "#0066ff";
+      checkResult();
+    }
+
+    function checkResult() {
+      let roundWon = winningConditions.some((condition) =>
+        condition.every((index) => gameState[index] === currentPlayer)
+      );
+
+      if (roundWon) {
+        statusDisplay.textContent = `🎉 Player ${currentPlayer} wins! 🎉`;
+        gameActive = false;
+        return;
+      }
+      if (!gameState.includes("")) {
+        statusDisplay.textContent = "It's a draw! 🤝";
+        gameActive = false;
+        return;
+      }
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusDisplay.textContent = `It's ${currentPlayer}'s turn`;
+    }
+
+    function restartGame() {
+      gameState.fill("");
+      gameActive = true;
+      currentPlayer = "X";
+      statusDisplay.textContent = "It's X's turn";
+      cells.forEach((cell) => {
+        cell.textContent = "";
+        cell.style.color = "";
+      });
+    }
+
+    cells.forEach((cell) => cell.addEventListener("click", handleCellClick));
+    restartBtn.addEventListener("click", restartGame);
+  </script>
+</body>
+</html>
